@@ -9,7 +9,8 @@ namespace EON.Player
         Dash = 2,
         Attack = 3,
         Hurt = 4,
-        Dead = 5
+        Dead = 5,
+        Guard = 6
     }
 
     /// <summary>
@@ -21,6 +22,15 @@ namespace EON.Player
 
         /// <summary>(สถานะเดิม, สถานะใหม่)</summary>
         public event Action<PlayerState, PlayerState> StateChanged;
+
+        /// <summary>บังคับเปลี่ยนสถานะแม้อยู่ใน Dead (ใช้ตอนเกิดใหม่)</summary>
+        public void ForceSet(PlayerState next)
+        {
+            if (next == Current) return;
+            var previous = Current;
+            Current = next;
+            StateChanged?.Invoke(previous, next);
+        }
 
         public bool TrySet(PlayerState next)
         {
