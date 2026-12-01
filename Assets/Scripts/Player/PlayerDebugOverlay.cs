@@ -18,7 +18,7 @@ namespace EON.Player
             GUI.Label(new Rect(10, 30, 420, 20),
                 $"Dash cooldown: {d.CooldownRemaining:0.00}s   Facing: {_controller.Facing}");
             GUI.Label(new Rect(10, 50, 520, 20),
-                "Move: WASD/Arrows/Stick | Dash: Space/Shift/A | Attack: J/Click/X | T = test hit | Y = die");
+                "Aim: Mouse/Right Stick | Move: WASD/Arrows/Stick | Dash: Space/Shift/A | Attack: J/Click/X | Guard (ค้าง): F/RMB/LT | T = test hit | Y = die");
         }
     }
 }

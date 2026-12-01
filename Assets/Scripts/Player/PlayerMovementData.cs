@@ -24,6 +24,18 @@ namespace EON.Player
         [Tooltip("ตัวคูณความเร็วเดินขณะโจมตี (0 = หยุดนิ่ง)")]
         [Range(0f, 1f)] public float AttackMoveMultiplier = 0.3f;
 
+        [Header("Guard")]
+        [Tooltip("ตัวคูณความเร็วเดินขณะป้องกัน")]
+        [Range(0f, 1f)] public float GuardMoveMultiplier = 0.35f;
+        [Tooltip("ตัวคูณดาเมจที่รับเมื่อป้องกันสำเร็จ (0 = กันได้หมด) ระบบ Damage 2.2.2 ให้คูณด้วย PlayerController.DamageMultiplier")]
+        [Range(0f, 1f)] public float GuardDamageMultiplier = 0.4f;
+        [Tooltip("ตัวคูณ knockback เมื่อกันสำเร็จ")]
+        [Range(0f, 1f)] public float GuardKnockbackMultiplier = 0.3f;
+        [Tooltip("ช่วงอมตะสั้นๆ หลังกันสำเร็จ กันโดนหลายฮิตซ้อน")]
+        [Min(0f)] public float GuardHitInvincibleDuration = 0.15f;
+        [Tooltip("กันได้เฉพาะการโจมตีจากด้านหน้า: ค่า Dot ขั้นต่ำระหว่างทิศหันกับทิศผู้โจมตี")]
+        [Range(-1f, 1f)] public float GuardMinFrontDot = 0.2f;
+
         [Header("Hurt")]
         [Min(0f)] public float HurtStunDuration = 0.25f;
         [Min(0f)] public float HurtInvincibleDuration = 0.6f;

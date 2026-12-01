@@ -13,10 +13,28 @@ namespace EON.Player
         [SerializeField] private string _mapName = "Player";
 
         private InputActionMap _map;
-        private InputAction _move, _attack, _dash, _skill1, _skill2, _skill3, _useItem, _interact, _pause;
+        private InputAction _move, _attack, _dash, _guard, _aimPointer, _aimStick, _skill1, _skill2, _skill3, _useItem, _interact, _pause;
 
         public Vector2 Move => _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+        /// <summary>ตำแหน่งเมาส์ (พิกัดหน้าจอ)</summary>
+        public Vector2 PointerPosition => _aimPointer != null ? _aimPointer.ReadValue<Vector2>() : Vector2.zero;
+        /// <summary>Right Stick ของ Gamepad ใช้เล็งทิศ</summary>
+        public Vector2 AimStick => _aimStick != null ? _aimStick.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>
+        /// true = ใช้เมาส์เป็นตัวเล็ง: ไม่มี Gamepad ต่ออยู่ หรือเพิ่งขยับ/กดเมาส์ภายใน 2 วินาที
+        /// </summary>
+        public bool PointerIsAimSource =>
+            Gamepad.current == null || Time.unscaledTime - _lastPointerActivity < 2f;
+
+        private Vector2 _lastPointerPos;
+        private float _lastPointerActivity = -10f;
+
         public bool AttackHeld => _attack != null && _attack.IsPressed();
+        /// <summary>ค้างปุ่มป้องกัน (Guard) อยู่หรือไม่</summary>
+        public bool GuardHeld => DebugGuardLatch || (_guard != null && _guard.IsPressed());
+        /// <summary>ใช้ทดสอบเท่านั้น (PlayerTestHarness กด G สลับค้างป้องกัน)</summary>
+        public bool DebugGuardLatch { get; set; }
 
         public event Action AttackPressed;
         public event Action DashPressed;
@@ -31,6 +49,9 @@ namespace EON.Player
             _move = _map.FindAction("Move", true);
             _attack = _map.FindAction("Attack", true);
             _dash = _map.FindAction("Dash", true);
+            _guard = _map.FindAction("Guard", true);
+            _aimPointer = _map.FindAction("AimPointer", true);
+            _aimStick = _map.FindAction("AimStick", true);
             _skill1 = _map.FindAction("Skill1", true);
             _skill2 = _map.FindAction("Skill2", true);
             _skill3 = _map.FindAction("Skill3", true);
@@ -63,6 +84,15 @@ namespace EON.Player
             _useItem.performed -= OnUseItem;
             _interact.performed -= OnInteract;
             _pause.performed -= OnPause;
+        }
+
+        private void Update()
+        {
+            var pos = PointerPosition;
+            if ((pos - _lastPointerPos).sqrMagnitude > 4f ||
+                (Mouse.current != null && (Mouse.current.leftButton.isPressed || Mouse.current.rightButton.isPressed)))
+                _lastPointerActivity = Time.unscaledTime;
+            _lastPointerPos = pos;
         }
 
         private void OnAttack(InputAction.CallbackContext _) => AttackPressed?.Invoke();
